@@ -1,0 +1,45 @@
+// Grammar DSL Pemeriksaan Tipe Numerik (int & float)
+// Mendukung deklarasi, assignment, ekspresi aritmetika (+, -, *, /),
+// pemeriksaan eksplisit tipe variabel, dan integrasi analisis CST Python.
+
+start: statement+
+
+?statement: declaration
+          | assignment
+          | expect_stmt
+          | check_python_stmt
+
+declaration: TYPE NAME "=" expr ";"
+assignment: NAME "=" expr ";"
+expect_stmt: "expect" NAME ":" TYPE ";"
+check_python_stmt: "check" "python" py_target ";"
+
+!py_target: "calls"
+          | "assignments"
+          | "operations"
+          | "returns"
+          | "all"
+
+?expr: expr "+" term   -> add
+     | expr "-" term   -> sub
+     | term
+
+?term: term "*" factor -> mul
+     | term "/" factor -> div
+     | factor
+
+?factor: "-" factor    -> neg
+       | "+" factor    -> pos
+       | INT           -> int_lit
+       | FLOAT         -> float_lit
+       | NAME          -> var
+       | "(" expr ")"
+
+TYPE.2: /(int|float)\b/
+FLOAT.2: /\d+\.\d+/
+INT: /\d+/
+NAME: /[a-zA-Z_]\w*/
+
+%import common.WS
+%ignore WS
+%ignore /#[^\n]*/
